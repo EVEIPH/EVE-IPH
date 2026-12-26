@@ -317,9 +317,6 @@ Public Class MarketPriceInterface
             Dim DataFound As Boolean = True
             Dim TotalPages As Integer
 
-            ' Open a transaction
-            Call EVEDB.BeginSQLiteTransaction()
-
             ' First look up the cache date to see if it's time to run the update ** TODO update table to remove typeid
             SQL = "SELECT CACHE_DATE FROM MARKET_ORDERS_UPDATE_CACHE WHERE REGION_ID = " & PriceRegionID
             DBCommand = New SQLiteCommand(SQL, EVEDB.DBRef)
@@ -329,6 +326,9 @@ Public Class MarketPriceInterface
 
             ' If it's later than now, update
             If CacheDate <= Date.UtcNow Then
+
+                ' Open a transaction
+                Call EVEDB.BeginSQLiteTransaction()
 
                 ' Delete any records for this type and region since we have a fresh set to load
                 Call EVEDB.ExecuteNonQuerySQL("DELETE FROM MARKET_ORDERS WHERE REGION_ID = " & PriceRegionID)
@@ -449,6 +449,7 @@ Public Class MarketPriceInterface
             End If
 
         Catch ex As Exception
+            'MsgBox(ex.Message, vbInformation, "error")
             EVEDB.RollbackSQLiteTransaction()
             Application.DoEvents()
             ReturnValue = False

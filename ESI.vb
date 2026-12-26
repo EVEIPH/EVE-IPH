@@ -1786,7 +1786,7 @@ Public Class ESI
 
     End Function
 
-    ' Provides per day summary of market activity for 13 months for the region_id and type_id sent. (cache: 23 hours)
+    ' Provides per day summary of market activity for 13 months for the region_id and type_id sent. (cache: 23 hours) - can only get 300 at a time now
     ' Open transaction will open an SQL transaction here instead of the calling function
     ' Returns boolean if the history was updated or not
     Public Function UpdateMarketHistory(ByRef MHDB As DBConnection, ByVal TypeID As Long, ByVal RegionID As Long) As Boolean

@@ -2227,6 +2227,21 @@ SkipProcessing:
             Return DefaultBuildSetting
         End If
 
+        '' See if the item price is zero, which means no stock
+        'SQL = "SELECT PRICE FROM ITEM_PRICES WHERE ITEM_ID = {0}"
+        'DBCommand = New SQLiteCommand(String.Format(SQL, CStr(ItemBlueprint.ItemID)), EVEDB.DBRef)
+        'rsData = DBCommand.ExecuteReader()
+        'rsData.Read()
+
+        '' They don't have the CCP data prices downloaded so just exit and treat normally
+        'If Not rsData.HasRows Then
+        '    If rsData.GetDouble(0) = 0 Then
+        '        ItemBlueprint.BuiltNotEnoughBuyItemsOnMarket = True
+        '        rsData.Close()
+        '        Return True
+        '    End If
+        'End If
+
         SQL = "SELECT SUM(VOLUME_REMAINING) FROM MARKET_ORDERS, ITEM_PRICES WHERE ITEM_ID ={0} AND ITEM_ID = TYPE_ID AND MARKET_ORDERS.PRICE = ITEM_PRICES.PRICE "
         SQL &= "AND MARKET_ORDERS.IS_BUY_ORDER = 0 AND (ITEM_PRICES.REGIONORSYSTEM = REGION_ID OR ITEM_PRICES.REGIONORSYSTEM = SOLAR_SYSTEM_ID) AND PRICE_SOURCE = 0 "
         SQL &= "GROUP BY ITEM_PRICES.PRICE" ' Just in case there is more than one

@@ -8708,10 +8708,7 @@ ExitSub:
         Dim MP As New MarketPriceInterface(pnlProgressBar)
         Dim ESIData As New ESI
         Dim RegionIDs As New List(Of String)
-        Dim TempRegion As String
         Dim RegionID As String = ""
-
-        Dim PriceRegions As New List(Of String)
         Dim StructurePriceLocations As New List(Of SystemRegion)
         Dim PriceType As String = "" ' Default
         Dim Items As New List(Of TypeIDRegion)
@@ -8720,16 +8717,28 @@ ExitSub:
         If rbtnPriceSourceCCPData.Checked Then
             ' Get the list of regions we need to download for price profiles
             For i = 0 To SentItems.Count - 1
+                Dim Temp As New TypeIDRegion
+                Dim SystemRegionData As New SystemRegion
+                Temp.TypeIDs.Add(CStr(SentItems(i).TypeID))
+
                 ' Look up regionID since we can only look up regions in ESI
                 If SentItems(i).SystemID <> "" And SentItems(i).SystemID <> "0" Then
-                    TempRegion = CStr(GetRegionID(CInt(SentItems(i).SystemID)))
+                    SystemRegionData.SystemID = SentItems(i).SystemID
+                    SystemRegionData.RegionID = CStr(GetRegionID(CInt(SentItems(i).SystemID)))
                 Else
                     ' for ESI, only one region per update
-                    TempRegion = SentItems(i).RegionID
+                    SystemRegionData.SystemID = ""
+                    SystemRegionData.RegionID = SentItems(i).RegionID
                 End If
-                ' add it
-                If Not RegionIDs.Contains(TempRegion) Then
-                    RegionIDs.Add(TempRegion)
+
+                ' Save for structures later
+                If Not StructurePriceLocations.Contains(SystemRegionData) Then
+                    StructurePriceLocations.Add(SystemRegionData)
+                End If
+
+                ' Add region ID to main list for query
+                If Not RegionIDs.Contains(SystemRegionData.RegionID) Then
+                    RegionIDs.Add(SystemRegionData.RegionID)
                 End If
             Next
 
